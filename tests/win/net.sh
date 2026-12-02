@@ -89,6 +89,15 @@ if build connect "$P/tests/net/connect.bas"; then
 	expect "connect: address" connect.out "has an address"
 fi
 
+# WEB SCAN: no NETIOC_SCAN in the server, so the banner and nothing in
+# reach - not a "wifi" Windows does not have (tests/net/run.sh's twin).
+if build webscan "$M/tests/webscan.bas"; then
+	timeout 30 "$T/bin/bcrun.exe" webscan.bc > webscan.out 2>&1
+	expect "webscan: the banner" webscan.out "Performing wifi scan"
+	expect "webscan: nothing in reach" webscan.out "into the array:  0"
+	expect "webscan: one element too small" webscan.out "one element: Array too small"
+fi
+
 # The one that leaves the machine: TLS to example.com, verified against
 # the roots in the Windows certificate store (client/pc3tls.c reads them
 # there, where a Linux host reads /etc/ssl/certs).  A machine with no

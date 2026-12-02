@@ -125,10 +125,10 @@ unpacked zip.
 
 | gate | what it proves | result |
 |---|---|---|
-| corpus | all 90 translator tests, cc.exe then bcrun | 90 pass |
-| e2e | gfx1, gfxc, keys, pcmpace, play against the goldens | 7 pass |
-| net | websrv, webget, UDP, CONNECT, live TLS | 9 pass |
-| window | a real window, WASAPI audio, the snapshot | 2 pass |
+| corpus | every translator test, cc.exe then bcrun | 223 pass (2 Dec 2026) |
+| e2e | gfx1, gfxc, keys, pcmpace, play, the raster and image programs against the goldens | 25 pass (2 Dec) |
+| net | websrv, webget, UDP, CONNECT, SCAN, live TLS | 12 pass (2 Dec) |
+| window | a real window, WASAPI audio, the snapshot | 2 pass (2 Dec) |
 | console_test.c | the raw console, key by key | 11 pass |
 
 The BMP goldens are the ones the Linux gate uses, byte for byte: the

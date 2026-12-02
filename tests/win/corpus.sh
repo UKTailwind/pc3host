@@ -10,9 +10,9 @@
 # from Git Bash on Windows: <tree> holds bin/ and lib/cc/ (a build tree
 # or an unpacked zip), <gatebin> the gate-shaped bcrun.exe (build-win/
 # gatebin), <fuzix> the FUZIX tree the corpus lives in, <work> a
-# directory of its own.  All 90 pass, with the same output the Linux
-# gate compares against; KNOWN is here for a name that may one day
-# have to differ, and is empty because none does.
+# directory of its own.  All of them pass (223 on 2 December 2026), with
+# the same output the Linux gate compares against; KNOWN is here for a
+# name that may one day have to differ, and is empty because none does.
 T=$1; G=$2; FZ=$3; W=$4
 KNOWN=" "
 [ -d "$T/bin" ] && [ -x "$G/bcrun.exe" ] && [ -n "$W" ] || {
@@ -25,6 +25,10 @@ else echo "corpus.sh: no test corpus under $FZ" >&2; exit 2; fi
 rm -rf "$W"; mkdir -p "$W"; cd "$W" || exit 1
 cp "$M"/*.bas "$M"/*.expected . 2>/dev/null
 cp "$M"/*.in "$M"/*.rc . 2>/dev/null
+# what a test reads at translate time: #INCLUDE's incdef.inc, LIBRARY
+# LOAD's lib/ (the Linux gate compiles in the tests directory itself)
+cp "$M"/*.inc "$M"/*.html . 2>/dev/null
+[ -d "$M/lib" ] && cp -r "$M/lib" .
 pass=0; fail=0; ccfail=0; known=0
 for b in *.bas; do
 	n=${b%.bas}
