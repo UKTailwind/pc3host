@@ -277,6 +277,7 @@ function(pc3_image name)
 endfunction()
 
 pc3_image(loadjpg   ${UTIL_DIR}/loadjpg.c ${UTIL_DIR}/picojpeg.c)
+target_compile_definitions(loadjpg PRIVATE rp2350)   # progressive files, as utils/Makefile
 pc3_image(loadpng   ${UTIL_DIR}/loadpng.c ${UTIL_DIR}/upng.c ${UTIL_DIR}/upng_pc3.c)
 set_source_files_properties(${UTIL_DIR}/upng.c PROPERTIES
     COMPILE_DEFINITIONS UPNG_NO_FILE)      # as utils/Makefile does
