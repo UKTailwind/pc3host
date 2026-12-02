@@ -6,6 +6,7 @@
 #   websrv.bas    the BASIC web server, fetched with curl
 #   udpsend/recv  the UDP pair from the tree's samples, talking to each other
 #   connect.bas   WEB CONNECT and MM.INFO(IP ADDRESS) from NETIOC_STATUS
+#   webscan.bas   WEB SCAN (FUZIX's mmb2c test): no radio, nothing in reach
 #   tls_ok.bas    WEB TLS CA + WEB OPEN TLS CLIENT against a local TLS
 #                 server with a self-signed certificate: succeeds
 #   tls_noca.bas  the same without the certificate: refused, with the
@@ -120,6 +121,17 @@ if build connect "$D/connect.bas"; then
 	timeout 30 "$BIN/bcrun" connect.bc > connect.out 2>&1
 	expect "connect: link up" connect.out "link up"
 	expect "connect: address" connect.out "has an address"
+fi
+
+# ---- WEB SCAN: a PC has no radio to scan with ------------------------------------
+# The server answers STATUS with the PC's network, link 3 and all, but
+# has no NETIOC_SCAN; the refusal is the test, and the answer is the
+# banner and nothing in reach - not a "wifi" the PC does not have.
+if build webscan "$M/tests/webscan.bas"; then
+	timeout 30 "$BIN/bcrun" webscan.bc > webscan.out 2>&1
+	expect "webscan: the banner" webscan.out "Performing wifi scan"
+	expect "webscan: nothing in reach" webscan.out "into the array:  0"
+	expect "webscan: one element too small" webscan.out "one element: Array too small"
 fi
 
 # ---- TLS against a local server with a self-signed certificate -------------------
