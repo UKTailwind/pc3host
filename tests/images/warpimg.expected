@@ -1,0 +1,12 @@
+pixel after MAP: 4000
+exit 0
+bmp: 64401    13 w01copy.bmp
+bmp: 61216    13 w02warph.bmp
+bmp: 07077    13 w03rows.bmp
+bmp: 59821    20 w04warpv.bmp
+bmp: 00988    13 w05affine.bmp
+bmp: 04320    11 w06span.bmp
+bmp: 40177     5 w07outside.bmp
+bmp: 33410    10 w08shrink.bmp
+bmp: 56480     7 w09overlap.bmp
+bmp: 64904    13 w10overlap2.bmp

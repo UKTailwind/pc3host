@@ -15,6 +15,9 @@
 # once every round trip held and each RLE file decoded to the 24-bit
 # file the old saveimage wrote for the same screen.  savepng is SAVE PNG
 # and LOAD PNG of its file; the PNGs' sums are kept as "png:" lines.
+# warpimg is the raster commands (FRAMEBUFFER WARPH and the rest, BLIT
+# RESIZE), display_warp.c's pixels: its sums are the ones the board's
+# kernel produced from the same file on 2026-12-02.
 #
 #   bash tests/images/run.sh <bin dir> <FUZIX root> <work dir> [bless]
 
@@ -28,7 +31,7 @@ export PC3_SOCKET=$W/img.sock
 export PC3_AUTOSTART=0
 unset PC3_DISPLAY
 
-TESTS="imgtrip imgloop wtest rtest imgm1 imgm1b imgm1c imgm1d saveimg savepng"
+TESTS="imgtrip imgloop wtest rtest imgm1 imgm1b imgm1c imgm1d saveimg savepng warpimg"
 
 # The round trips: every picture each of these leaves must be the same
 # file, as each test's own comment says.  The goldens were once blessed
