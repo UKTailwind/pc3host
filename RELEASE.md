@@ -26,13 +26,13 @@ from the firmware's.
 
 | | |
 |---|---|
-| `pc3host_0.11.0_amd64.deb` | Debian, Ubuntu, Mint and their kin |
-| `pc3host-0.11.0-win64.zip` | Windows 10 or later, 64-bit |
+| `pc3host_0.11.1_amd64.deb` | Debian, Ubuntu, Mint and their kin |
+| `pc3host-0.11.1-win64.zip` | Windows 10 or later, 64-bit |
 
 ## Linux
 
 ```
-sudo dpkg -i pc3host_0.11.0_amd64.deb
+sudo dpkg -i pc3host_0.11.1_amd64.deb
 ```
 
 Everything but the display server is statically linked, so it installs
