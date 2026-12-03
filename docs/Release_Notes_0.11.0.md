@@ -28,7 +28,7 @@ sudo dpkg -i pc3host_0.11.0_amd64.deb
 
 The package stops the old display server, and the next program starts the new one.
 
-**On Windows,** close any PC3 window first: the display server outlives the program that opened it. Then either unpack the new zip over the old folder, or run the old folder's uninstall.cmd before the new folder's install.cmd. install.cmd puts its own folder on the PATH and leaves any other there, ahead of it, so a second folder installed beside the first would go on finding the old cc. (The next release's install.cmd takes the old folder off itself.) Open a new command prompt afterwards.
+**On Windows,** close any PC3 window first: the display server outlives the program that opened it. Then either unpack the new zip over the old folder, or run the old folder's uninstall.cmd before the new folder's install.cmd. install.cmd puts its own folder on the PATH and leaves any other there, ahead of it, so a second folder installed beside the first would go on finding the old cc. (0.11.1's install.cmd takes the old folder off itself.) Open a new command prompt afterwards.
 
 **Your programs:** a .bc built by an earlier version still runs (one built by 0.8.0 and one by 0.10.0 were tried). Build it again from its .bas to have this version's translator and runtime, which is where most of what follows is.
 
@@ -146,7 +146,7 @@ On **Windows 11,** from the zip unpacked:
 ## Known problems
 
 - **SETTICK on a PC is as punctual as the PC.** A tick can come a few milliseconds late when the machine is busy, and one is dropped when it stalls for longer than the tick's period, as on the board when a routine runs long. The threads test that wants every 5ms tick within 3ms of its time failed 2 runs in 20 on Linux here, and 1 of the 2 runs of the Windows tests.
-- **Windows:** a second folder installed beside the first leaves the first one's tools found first (see Before you update). Fixed for the next release.
+- **Windows:** a second folder installed beside the first leaves the first one's tools found first (see Before you update). Fixed in 0.11.1.
 - **The board's hardware is not here:** SETPIN, PIN, I2C, SPI, PWM, the counting inputs and the real-time clock registers answer "not available". WEB SCAN finds no radio, because a PC's network is not the PC3's Wi-Fi.
 - **CSUBs are not translated:** they are PicoMite machine code, and the translator says so ("CSUB is not translated").
 - **MODE 3 and the larger limits are the PC's alone:** a program that uses them does not run on the board.

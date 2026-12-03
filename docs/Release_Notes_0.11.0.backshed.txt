@@ -25,7 +25,7 @@ The packages are at https://github.com/UKTailwind/pc3host/releases/tag/v0.11.0: 
 
 The package stops the old display server, and the next program starts the new one.
 
-[B]On Windows,[/B] close any PC3 window first: the display server outlives the program that opened it. Then either unpack the new zip over the old folder, or run the old folder's uninstall.cmd before the new folder's install.cmd. install.cmd puts its own folder on the PATH and leaves any other there, ahead of it, so a second folder installed beside the first would go on finding the old cc. (The next release's install.cmd takes the old folder off itself.) Open a new command prompt afterwards.
+[B]On Windows,[/B] close any PC3 window first: the display server outlives the program that opened it. Then either unpack the new zip over the old folder, or run the old folder's uninstall.cmd before the new folder's install.cmd. install.cmd puts its own folder on the PATH and leaves any other there, ahead of it, so a second folder installed beside the first would go on finding the old cc. (0.11.1's install.cmd takes the old folder off itself.) Open a new command prompt afterwards.
 
 [B]Your programs:[/B] a .bc built by an earlier version still runs (one built by 0.8.0 and one by 0.10.0 were tried). Build it again from its .bas to have this version's translator and runtime, which is where most of what follows is.
 
@@ -130,7 +130,7 @@ On [B]Windows 11,[/B] from the zip unpacked:
 
 [SIZE=4][COLOR=BLUE][B]Known problems[/B][/COLOR][/SIZE]
 • [B]SETTICK on a PC is as punctual as the PC.[/B] A tick can come a few milliseconds late when the machine is busy, and one is dropped when it stalls for longer than the tick's period, as on the board when a routine runs long. The threads test that wants every 5ms tick within 3ms of its time failed 2 runs in 20 on Linux here, and 1 of the 2 runs of the Windows tests.
-• [B]Windows:[/B] a second folder installed beside the first leaves the first one's tools found first (see Before you update). Fixed for the next release.
+• [B]Windows:[/B] a second folder installed beside the first leaves the first one's tools found first (see Before you update). Fixed in 0.11.1.
 • [B]The board's hardware is not here:[/B] SETPIN, PIN, I2C, SPI, PWM, the counting inputs and the real-time clock registers answer "not available". WEB SCAN finds no radio, because a PC's network is not the PC3's Wi-Fi.
 • [B]CSUBs are not translated:[/B] they are PicoMite machine code, and the translator says so ("CSUB is not translated").
 • [B]MODE 3 and the larger limits are the PC's alone:[/B] a program that uses them does not run on the board.
