@@ -15,21 +15,24 @@ Until 0.8.0 this was Linux only. 0.9 lifted the board's memory limits
 where a PC has no need of them and added MODE 3, the PicoMite's 640x480
 in sixteen colours: between them they run Matthias Hollatz's MMbg, a
 backgammon program with neural-net players, which plays itself here on
-Linux and on Windows. 0.10.0 carries the toolchain of the board's own
-Fuzix release 0.30. The translator is for programs that already run
-correctly under MMBasic: such a program does here what it does there,
-and error messages and `ON ERROR` behaviour may differ from the
-firmware's.
+Linux and on Windows. 0.10.0 carried the toolchain of the board's own
+Fuzix release 0.30. 0.11.0 follows the PicoMite firmware to V8:
+threads, the raster commands, the VGA and HDMI framebuffers and their
+layers, and a PC's own serial ports, with several of the PicoMite's own
+test programs running here unchanged. The translator is for programs
+that already run correctly under MMBasic: such a program does here what
+it does there, and error messages and `ON ERROR` behaviour may differ
+from the firmware's.
 
 | | |
 |---|---|
-| `pc3host_0.10.0_amd64.deb` | Debian, Ubuntu, Mint and their kin |
-| `pc3host-0.10.0-win64.zip` | Windows 10 or later, 64-bit |
+| `pc3host_0.11.0_amd64.deb` | Debian, Ubuntu, Mint and their kin |
+| `pc3host-0.11.0-win64.zip` | Windows 10 or later, 64-bit |
 
 ## Linux
 
 ```
-sudo dpkg -i pc3host_0.10.0_amd64.deb
+sudo dpkg -i pc3host_0.11.0_amd64.deb
 ```
 
 Everything but the display server is statically linked, so it installs
@@ -101,7 +104,7 @@ checks its output to the last digit, and then opens the window.
 
 The compiler and its passes, the BASIC translator, the bytecode runtime,
 the editor, the image loaders, the four audio players and the display
-server. Beside them: 84 sample programs, the 167 test programs with the
+server. Beside them: 84 sample programs, the 223 test programs with the
 output each must produce, the whole translator source, the manuals, and
 the test scripts.
 
@@ -110,8 +113,9 @@ the test scripts.
 The board's hardware. There are no pins on a PC, so `SETPIN`, `PIN`,
 `I2C`, `SPI`, `PWM`, the counting inputs and the real-time clock
 registers answer "not available" rather than pretending. Everything
-else - graphics, sound, the keyboard, files, and the `WEB` family over
-your machine's own network - is real.
+else - graphics, sound, the keyboard, files, your machine's serial
+ports, and the `WEB` family over its own network - is real. `WEB SCAN`
+finds no radio, because a PC's network is not the PC3's Wi-Fi.
 
 Nor, on purpose, the board's limits. The compiler and the runtime here
 have a PC's memory: a program may be bigger, hold more strings at once
