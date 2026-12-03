@@ -50,7 +50,12 @@ for f in install.cmd uninstall.cmd pc3env.ps1; do
 done
 
 # The launcher.  %~dp0 is the directory this file is in, with a trailing
-# backslash, so the zip works wherever it lands.
+# backslash, so the zip works wherever it lands.  The command it runs is
+# outside any ( ) block: with no arguments, "( %* )" expands to an empty
+# block, which cmd refuses (") was unexpected at this time") - so
+# pc3.cmd on its own, the way it is meant to be used, failed from 0.8.0
+# to 0.10.0 (TheBackShed, homa, 2026-09-06) - and a ")" in an argument
+# would have closed the block early.
 cat > "$S/pc3.cmd" <<'EOF'
 @echo off
 rem A command prompt with the Pico Computer 3's tools on its PATH.
@@ -58,12 +63,12 @@ rem   pc3.cmd            opens the prompt
 rem   pc3.cmd cc -r x.bas   runs one command that way
 set "PC3=%~dp0"
 set "PATH=%PC3%bin;%PATH%"
-if "%~1"=="" (
-    echo Pico Computer 3 tools.  cc, bcrun, mmbc, mmbedit, pc3d are on the PATH.
-    cmd /k
-) else (
-    %*
-)
+if not "%~1"=="" goto run
+echo Pico Computer 3 tools.  cc, bcrun, mmbc, mmbedit, pc3d are on the PATH.
+cmd /k
+goto :eof
+:run
+%*
 EOF
 unix2dos -q "$S/pc3.cmd" 2> /dev/null || sed -i 's/$/\r/' "$S/pc3.cmd"
 

@@ -12,8 +12,10 @@ setlocal
 set "PC3=%~dp0"
 if "%PC3:~-1%"=="\" set "PC3=%PC3:~0,-1%"
 
+rem The path is quoted inside the ( ) block: a folder Windows called
+rem "pc3host-0.10.0-win64 (1)" closed the block at its ")" otherwise.
 if not exist "%PC3%\bin\cc.exe" (
-    echo This does not look like the pc3host folder - %PC3%\bin\cc.exe is missing.
+    echo This does not look like the pc3host folder - "%PC3%\bin\cc.exe" is missing.
     goto :done
 )
 
