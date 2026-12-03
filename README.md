@@ -93,6 +93,13 @@ would. A server started by a program writes its messages to
 `pc3d.log` beside its socket (`$XDG_RUNTIME_DIR`, usually
 `/run/user/<uid>`).
 
+The window is the picture the board sends its monitor - 640x480, or
+1024x768 for the BBC modes - shown at twice that size on a PC, so a
+MODE 2 program's 320x240 fills a 1280x960 window. Set `PC3_SCALE` (1 to
+4) before the first program runs for another size: `PC3_SCALE=1` is the
+monitor's own 640x480. The 1024x768 picture is always shown as it is.
+The title bar says the size and colours a program is drawing in.
+
 The window's sound starts at a quarter of full scale. A program's
 `PLAY` is full scale, as it is into a PicoMite's small speaker, and that
 is loud through a PC's. **Ctrl+Alt+Up** and **Ctrl+Alt+Down** turn it up

@@ -97,6 +97,13 @@ void present_size(int *w, int *h)
 	*h *= s;
 }
 
+/*
+ * The title names what a program sees, the size and the colours, and no
+ * mode number: the display core numbers MMBasic's MODE 2 as 7 and its
+ * MODE 3 as 8, beside the BBC modes 0 to 5, and one window shows both
+ * languages' programs.  "MODE 7" over a MODE 2 program was a user's
+ * first question.
+ */
 const char *present_mode_name(void)
 {
 	uint16_t w, h, s;
@@ -107,8 +114,8 @@ const char *present_mode_name(void)
 	if (mode == 0xFF)
 		snprintf(name, sizeof name, "Pico Computer 3 - console");
 	else
-		snprintf(name, sizeof name, "Pico Computer 3 - MODE %d (%dx%d)",
-			 mode, w, h);
+		snprintf(name, sizeof name, "Pico Computer 3 - %dx%d, %d colours",
+			 w, h, 1 << bpp);
 	return name;
 }
 

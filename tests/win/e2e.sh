@@ -151,4 +151,20 @@ for t in layers layers_tft; do
 	fi
 done
 kill $SRV 2>/dev/null; sleep 1
+# PC3_SCALE sizes the window of a server nobody gave --scale, as run.sh
+# checks: layers is MODE 2, a 640x480 raster, so 1920x1440 at 3
+export PC3_SOCKET="$(cygpath -w "$TEMP")\\pc3-e2e-scale.sock"
+rm -f "$TEMP/pc3-e2e-scale.sock" scale.ppm
+PC3_SCALE=3 "$T/bin/pc3d.exe" --headless --audio null --snapshot scale.ppm \
+	--socket "$PC3_SOCKET" > pc3d-scale.log 2>&1 &
+SRV=$!
+sleep 1.5
+timeout 60 "$T/bin/bcrun.exe" layers.bc < /dev/null > scale.stdout 2>&1
+for i in $(seq 1 50); do [ -s scale.ppm ] && break; sleep 0.1; done
+if [ "$(head -c 20 scale.ppm | head -n 2 | tail -n 1 | tr -d '\r')" = "1920 1440" ]; then
+	echo "pass  PC3_SCALE window size"
+else
+	echo "FAIL  PC3_SCALE window size: $(head -c 20 scale.ppm | head -n 2 | tail -n 1)"; fail=1
+fi
+kill $SRV 2>/dev/null; sleep 1
 exit $fail

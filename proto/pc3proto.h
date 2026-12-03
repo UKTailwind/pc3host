@@ -43,6 +43,10 @@
 /* PC3_VOLUME=0-100 is the window's volume when pc3d starts, as
  * --volume is; a server the client starts inherits it. */
 #define PC3_VOLUME_ENV    "PC3_VOLUME"
+/* PC3_SCALE=1-4 is the window's scale when pc3d starts, as --scale is
+ * (present.c); a server the client starts inherits it, and it is the
+ * only way to give that server one. */
+#define PC3_SCALE_ENV     "PC3_SCALE"
 
 struct pc3_req {
 	uint32_t len;		/* payload bytes that follow */

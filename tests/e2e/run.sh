@@ -221,6 +221,33 @@ done
 kill $LSRV 2>/dev/null
 wait $LSRV 2>/dev/null
 
+# ---- PC3_SCALE: the window's scale for a server nobody gave --scale ----------
+# A server a program starts inherits the program's environment, so the
+# variable is the only way to scale that window.  gfx1 is MODE 2, a
+# 640x480 raster: at 3, the window is 1920x1440 (the default, 2, would
+# be 1280x960).
+if [ -s "$W/gfx1.bc" ]; then
+	SSOCK=$W/scale.sock
+	rm -f "$W/scale.ppm"
+	PC3_SCALE=3 "$BIN/pc3d" --headless --audio null --snapshot "$W/scale.ppm" \
+		--socket "$SSOCK" &
+	SSRV=$!
+	for i in $(seq 1 50); do
+		[ -S "$SSOCK" ] && break
+		sleep 0.1
+	done
+	( cd "$W" && PC3_SOCKET=$SSOCK "$BIN/bcrun" "$W/gfx1.bc" < /dev/null > /dev/null 2>&1 )
+	for i in $(seq 1 50); do
+		[ -s "$W/scale.ppm" ] && break
+		sleep 0.1
+	done
+	kill $SSRV 2>/dev/null
+	wait $SSRV 2>/dev/null
+	head -c 20 "$W/scale.ppm" 2>/dev/null | head -n 2 | tail -n 1 > "$W/scale.out"
+	echo "1920 1440" > "$W/scale.expected"
+	check "PC3_SCALE window size" "$W/scale.out" "$W/scale.expected"
+fi
+
 # ---- gfxc.c: MODE 0 from C, through bcrun's libcalls --------------------------
 # The program includes pico_ioctl.h; fccbuild's include path has the
 # work directory in it, so the header goes there.

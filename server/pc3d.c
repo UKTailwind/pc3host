@@ -29,6 +29,7 @@
  * a client finds it the same way (pc3proto.h).  --scale is how many
  * window pixels a 640x480 raster pixel gets (present.c); 2 by default,
  * so the console is 1280x960 and a MODE 2 pixel is four times its size.
+ * PC3_SCALE sets it too, for a server a program starts.
  * --keymap is the keyboard layout the decoder runs with (keyboard.c),
  * UK by default as on the board; --keylog prints every key event and
  * the byte it became, for checking a layout.
@@ -627,6 +628,8 @@ int main(int argc, char **argv)
 	sock_path[0] = 0;
 	if (getenv(PC3_VOLUME_ENV))
 		sndhw_set_volume(atoi(getenv(PC3_VOLUME_ENV)));
+	if (getenv(PC3_SCALE_ENV))
+		present_set_scale(atoi(getenv(PC3_SCALE_ENV)));
 	for (i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--version")) {
 			printf("pc3d %s\n", PC3D_VERSION);
