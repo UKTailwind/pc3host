@@ -879,6 +879,70 @@ static HANDLE kid_find(int pid, int take)
 	return NULL;
 }
 
+/*
+ * A child that is not detached ends with the program that started it,
+ * however that program ends - END, an error, Ctrl-C, or Task Manager.
+ * They are the program's own: a music player, a decoder on a pipe, the
+ * compiler's passes, a CHAIN's successor (pc3w_exec).  The one that is
+ * meant to outlive its starter, the display server, is spawned detached.
+ *
+ * This is the Windows half of "the music ends with its program" (FUZIX
+ * 0.31): there the runtime stops its player at exit and on the stopping
+ * signals.  Here a job does it, closed by Windows itself when the last
+ * handle - this process's - goes, which covers a kill that runs no code
+ * at all.  Before, a PLAY MODFILE still playing at END played on.
+ *
+ * The job allows breakaway, so that a detached child of one of ours
+ * (the server, autostarted by a program that cc -r ran) can leave it,
+ * and does.  But if we already sit in someone else's job that keeps its
+ * processes - a CI runner, some IDEs - the server could not leave ours
+ * either, and would die with the program that started it.  So there
+ * none is made, and everything is as it was before.
+ */
+static HANDLE kids_job;
+static int kids_job_state;              /* 0 untried, 1 made, -1 not here */
+
+static int kid_job_allowed(void)
+{
+	JOBOBJECT_EXTENDED_LIMIT_INFORMATION li;
+	BOOL in = FALSE;
+
+	if (!IsProcessInJob(GetCurrentProcess(), NULL, &in) || !in)
+		return 1;
+	if (!QueryInformationJobObject(NULL, JobObjectExtendedLimitInformation,
+				       &li, sizeof li, NULL))
+		return 0;
+	return (li.BasicLimitInformation.LimitFlags &
+		(JOB_OBJECT_LIMIT_BREAKAWAY_OK | JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK)) != 0;
+}
+
+static void kid_tie(HANDLE proc)
+{
+	if (kids_job_state == 0) {
+		JOBOBJECT_EXTENDED_LIMIT_INFORMATION li;
+		HANDLE j;
+
+		kids_job_state = -1;
+		if (!kid_job_allowed())
+			return;
+		j = CreateJobObjectA(NULL, NULL);           /* not inherited */
+		if (!j)
+			return;
+		memset(&li, 0, sizeof li);
+		li.BasicLimitInformation.LimitFlags =
+			JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_BREAKAWAY_OK;
+		if (!SetInformationJobObject(j, JobObjectExtendedLimitInformation,
+					     &li, sizeof li)) {
+			CloseHandle(j);
+			return;
+		}
+		kids_job = j;
+		kids_job_state = 1;
+	}
+	if (kids_job_state == 1)
+		AssignProcessToJobObject(kids_job, proc);
+}
+
 /* Windows command-line quoting, as CommandLineToArgvW undoes it. */
 static size_t quoted_len(const char *a)
 {
@@ -1021,8 +1085,9 @@ int pc3w_spawn(const char *file, char *const argv[], int fd_in, int fd_out,
 			hout = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
 					   &sa, OPEN_EXISTING, 0, NULL);
 		herr = inheritable(hout);
-		flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP;
+		flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB;
 	} else {
+		flags = CREATE_SUSPENDED;       /* into the job before it runs */
 		hin = inheritable(fd_in >= 0 ? (HANDLE)_get_osfhandle(fd_in)
 					     : GetStdHandle(STD_INPUT_HANDLE));
 		hout = inheritable(fd_out >= 0 ? (HANDLE)_get_osfhandle(fd_out)
@@ -1033,6 +1098,10 @@ int pc3w_spawn(const char *file, char *const argv[], int fd_in, int fd_out,
 	si.hStdOutput = hout;
 	si.hStdError = herr;
 	ok = CreateProcessA(path, cmd, NULL, NULL, TRUE, flags, NULL, NULL, &si, &pi);
+	if (!ok && (flags & CREATE_BREAKAWAY_FROM_JOB) && GetLastError() == ERROR_ACCESS_DENIED)
+		/* we are in someone else's job that keeps its processes: as before */
+		ok = CreateProcessA(path, cmd, NULL, NULL, TRUE,
+				    flags & ~CREATE_BREAKAWAY_FROM_JOB, NULL, NULL, &si, &pi);
 	if (hin) CloseHandle(hin);
 	if (hout) CloseHandle(hout);
 	if (herr) CloseHandle(herr);
@@ -1040,6 +1109,10 @@ int pc3w_spawn(const char *file, char *const argv[], int fd_in, int fd_out,
 	if (!ok) {
 		errno = GetLastError() == ERROR_FILE_NOT_FOUND ? ENOENT : EACCES;
 		return -1;
+	}
+	if (!detached) {
+		kid_tie(pi.hProcess);
+		ResumeThread(pi.hThread);
 	}
 	CloseHandle(pi.hThread);
 	if (detached)

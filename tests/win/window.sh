@@ -33,4 +33,26 @@ grep -q "wav twice" play.out && echo "pass  play through the device" || { echo "
 sleep 1
 kill $SRV 2>/dev/null; sleep 1
 grep "listening on" pc3d.log
+# A server autostarted by a program that cc -r ran outlives them both.
+# The shim ends a program's children with it (its job), and cc -r's
+# program is one; the server that program starts is spawned detached
+# and must break away from the job, or the window would close as the
+# program left.  Its own socket, so it meets neither the server above
+# nor the user's own; pc3d.exe by name, so only a new one counts.
+pd_list() { tasklist.exe //NH //FO CSV //FI "IMAGENAME eq pc3d.exe" 2>/dev/null | grep -i pc3d | cut -d, -f2 | tr -d '"' | sort; }
+cp "$E"/gfx1.bas .
+export PC3_SOCKET="$(cygpath -w "$TEMP")\\pc3-auto.sock"
+rm -f "$TEMP/pc3-auto.sock"
+export PC3D="$(cygpath -w "$T/bin/pc3d.exe")"
+before=$(pd_list)
+PC3_AUTOSTART=1 timeout 60 "$T/bin/cc.exe" -r gfx1.bas > auto.out 2>&1 ||
+	{ echo "FAIL  cc -r gfx1 with the server autostarted"; cat auto.out; fail=1; }
+sleep 2
+new=$(comm -13 <(echo "$before") <(pd_list))
+if [ -n "$new" ]; then
+	echo "pass  the autostarted server outlived cc -r"
+	for p in $new; do taskkill.exe //F //PID "$p" > /dev/null 2>&1; done
+else
+	echo "FAIL  the autostarted server died with cc -r (or never started)"; fail=1
+fi
 exit $fail

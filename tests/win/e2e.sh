@@ -87,6 +87,42 @@ PLAYMOD_TRACE="$(cygpath -w "$W")\\modsample.calls" timeout 60 "$T/bin/bcrun.exe
 check "modsample" modsample.out modsample.expected
 tr -d '\r' < modsample.calls > modsample.calls.cmp
 check "modsample calls" modsample.calls.cmp modsample_calls.expected
+# The music ends with its program, as the PicoMite's END ends it: here
+# the shim's job ends a program's children with it (hostshim/win32),
+# where Linux's runtime stops its player.  Once at END, and once with
+# the program killed outright, which runs no code of its own at all.
+# Players are counted by image name, so none may be left from above;
+# each must be seen running first, or a pass would prove nothing.
+pm_count() { tasklist.exe //NH //FI "IMAGENAME eq playmod.exe" 2>/dev/null | grep -ci "playmod.exe"; }
+pm_wait() {     # pm_wait N: the count once it is N, or after 3 s
+	local i n
+	for i in $(seq 1 30); do n=$(pm_count); [ "$n" = "$1" ] && break; sleep 0.1; done
+	echo "$n"
+}
+cp doppler.mod modend.mod
+printf 'PLAY MODFILE "modend.mod"\nPAUSE 1500\n' > modend.bas
+printf 'PLAY MODFILE "modend.mod"\nDO : PAUSE 100 : LOOP\n' > modkill.bas
+for t in modend modkill; do
+	"$T/bin/cc.exe" $t.bas > $t.cc 2>&1 || { echo "FAIL  cc $t"; cat $t.cc; fail=1; continue; }
+	if [ "$(pm_wait 0)" != 0 ]; then echo "FAIL  $t: a player was running before it"; fail=1; continue; fi
+	"$T/bin/bcrun.exe" $t.bc < /dev/null > $t.stdout 2>&1 &
+	prog=$!                 # not a bare wait: pc3d is a job too
+	seen=$(pm_wait 1)
+	if [ $t = modkill ]; then
+		wp=$(cat /proc/$prog/winpid 2>/dev/null)
+		# taskkill /F is TerminateProcess; bash's kill is the fallback,
+		# and the same thing to a native program
+		taskkill.exe //F //PID "$wp" > /dev/null 2>&1 || kill $prog
+	fi
+	wait $prog
+	left=$(pm_wait 0)
+	if [ "$seen" = 1 ] && [ "$left" = 0 ]; then
+		echo "pass  $t: the music ended with its program"
+	else
+		echo "FAIL  $t: player seen $seen, left after $left"; fail=1
+		taskkill.exe //F //IM playmod.exe > /dev/null 2>&1
+	fi
+done
 # MMBasic V8's raster commands: tests/e2e/run.sh says what these are and
 # why the AFFINE and SPAN counts are not compared
 for t in warp_test affine_test; do

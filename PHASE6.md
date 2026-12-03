@@ -112,6 +112,18 @@ whole corpus turned up, and it is now closed.
   prompt completes paths that way, and the corpus gate never saw it
   because it compiles bare names in a working directory. The package's
   own `selftest.cmd` found it.
+* **A program's children end with it.** On Linux the runtime stops the
+  music player it started when the program ends (FUZIX 0.31), as the
+  PicoMite's `END` stops its audio. Windows has no signal to do that
+  with, so the shim puts every child it does not detach into a job that
+  Windows closes, and empties, when the program goes - by `END`, an
+  error, Ctrl-C, or Task Manager, which no handler sees. The server is
+  the one child meant to outlive its starter: it is spawned detached and
+  breaks away from the job, or a server autostarted under `cc -r` would
+  close with the program. Inside someone else's job that forbids
+  breakaway (some IDEs and CI runners) no job is made, and children are
+  as they were. The e2e gate's `modend` and `modkill` and the window
+  gate's autostart line are the proof; each fails without its half.
 
 ## The gates, and what they say
 
@@ -125,10 +137,10 @@ unpacked zip.
 
 | gate | what it proves | result |
 |---|---|---|
-| corpus | every translator test, cc.exe then bcrun | 223 pass (2 Dec 2026) |
-| e2e | gfx1, gfxc, keys, pcmpace, play, the raster and image programs against the goldens | 25 pass (2 Dec) |
-| net | websrv, webget, UDP, CONNECT, SCAN, live TLS | 12 pass (2 Dec) |
-| window | a real window, WASAPI audio, the snapshot | 2 pass (2 Dec) |
+| corpus | every translator test, cc.exe then bcrun | 224 pass (3 Dec 2026) |
+| e2e | gfx1, gfxc, keys, pcmpace, play, the raster and image programs against the goldens; the music ending with its program | 28 pass (3 Dec) |
+| net | websrv, webget, UDP, CONNECT, SCAN, live TLS | 12 pass (3 Dec) |
+| window | a real window, WASAPI audio, the snapshot; an autostarted server outliving `cc -r` | 3 pass (3 Dec) |
 | console_test.c | the raw console, key by key | 11 pass |
 
 The BMP goldens are the ones the Linux gate uses, byte for byte: the
