@@ -416,6 +416,38 @@ if [ -x "$BIN/sndharness" ]; then
 		check "modsample readback" "$W/modsample.out" "$D/modsample.expected"
 		check "modsample calls" "$W/modsample.calls" "$D/modsample_calls.expected"
 	fi
+	# The music ends with its program, as the PicoMite's END ends it
+	# (FUZIX 0.31's runtime): a MODFILE still playing at END is stopped.
+	# It played on before, the player outliving the program.  The player
+	# must be seen running first, or a pass would prove nothing; its own
+	# copy of the module keeps modsample's player out of the count.
+	cp "$D/doppler.mod" "$W/modend.mod"
+	printf 'PLAY MODFILE "modend.mod"\nPAUSE 1500\n' > "$W/modend.bas"
+	if ! ( cd "$W" && BIN=$BIN W=$W MMB2C=$BIN/mmbc bash "$M/fcc/fccbuild.sh" "$W/modend.bas" ) > "$W/modend.build.log" 2>&1; then
+		echo "FAIL  modend (build)"; tail -5 "$W/modend.build.log"; fail=1
+	else
+		( cd "$W" && timeout 30 "$BIN/bcrun" "$W/modend.bc" < /dev/null > "$W/modend.stdout" 2>&1 ) &
+		prog=$!                 # not a bare wait: pc3d is a job too
+		seen=0
+		for i in 1 2 3 4 5 6 7 8 9 10; do
+			pgrep -f "playmod.*modend.mod" > /dev/null && { seen=1; break; }
+			sleep 0.1
+		done
+		wait $prog
+		left=1
+		for i in 1 2 3 4 5 6 7 8 9 10; do
+			pgrep -f "playmod.*modend.mod" > /dev/null || { left=0; break; }
+			sleep 0.2
+		done
+		if [ $seen = 0 ]; then
+			echo "FAIL  modend: the player was never seen"; fail=1
+		elif [ $left = 0 ]; then
+			echo "pass  modend: the music ended with its program"
+		else
+			echo "FAIL  modend: playmod outlived its program"
+			pkill -f "playmod.*modend.mod"; fail=1
+		fi
+	fi
 fi
 
 echo "e2e: pictures in $W/gfx1.png and $W/gfxc.png"
